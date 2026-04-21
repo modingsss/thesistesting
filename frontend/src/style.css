@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── SweetAlert2 – Clean white / red theme ─── */
+.swal2-backdrop-show {
+  background: rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(4px);
+}
+
+.swal2-popup {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-radius: 0.75rem !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+  padding: 2rem 1.75rem 1.5rem !important;
+}
+
+.swal2-title {
+  color: #111827 !important;
+  font-weight: 700 !important;
+  font-size: 1.25rem !important;
+}
+
+.swal2-html-container {
+  color: #6b7280 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.6 !important;
+}
+
+.swal2-close {
+  color: #9ca3af !important;
+}
+.swal2-close:hover {
+  color: #374151 !important;
+}
+
+/* ── Confirm / action button ── */
+.swal2-styled.swal2-confirm {
+  background: #dc2626 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 0.5rem !important;
+  font-weight: 600 !important;
+  padding: 0.625rem 1.5rem !important;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.25) !important;
+  transition: background-color 0.15s ease !important;
+}
+.swal2-styled.swal2-confirm:hover {
+  background: #b91c1c !important;
+}
+.swal2-styled.swal2-confirm:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2) !important;
+}
+
+/* ── Cancel / deny buttons ── */
+.swal2-styled.swal2-cancel,
+.swal2-styled.swal2-deny {
+  background: #ffffff !important;
+  color: #374151 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 0.5rem !important;
+  font-weight: 600 !important;
+  padding: 0.625rem 1.5rem !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+.swal2-styled.swal2-cancel:hover,
+.swal2-styled.swal2-deny:hover {
+  background: #f9fafb !important;
+  border-color: #d1d5db !important;
+}
+
+/* ── Icon colours ── */
+.swal2-icon.swal2-success {
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+.swal2-icon.swal2-success .swal2-success-ring {
+  border-color: rgba(220, 38, 38, 0.25) !important;
+}
+.swal2-icon.swal2-success [class^='swal2-success-line'] {
+  background-color: #dc2626 !important;
+}
+.swal2-icon.swal2-error {
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+.swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+  background-color: #dc2626 !important;
+}
+.swal2-icon.swal2-warning {
+  border-color: #fde68a !important;
+  color: #d97706 !important;
+}
+.swal2-icon.swal2-info {
+  border-color: #bfdbfe !important;
+  color: #2563eb !important;
+}
+
+/* ── Timer progress bar ── */
+.swal2-timer-progress-bar {
+  background: #dc2626 !important;
+}
+
+/* ── Input fields (for Swal prompts) ── */
+.swal2-input,
+.swal2-textarea,
+.swal2-select {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 0.5rem !important;
+  font-size: 0.9rem !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.swal2-input:focus,
+.swal2-textarea:focus,
+.swal2-select:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+  outline: none !important;
+}
+
+/* ── Validation message ── */
+.swal2-validation-message {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+  border-radius: 0.5rem !important;
+}

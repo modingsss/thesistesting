@@ -1,0 +1,236 @@
+CombatPro RBAC Module Audit
+Generated: 2026-03-30
+
+Purpose
+- Show canonical RBAC modules and permission names.
+- Show what each module unlocks in the frontend.
+- Show route groups/endpoints protected by each module in the backend.
+- Confirm current behavior rule: approve_reject acts like full access.
+
+Canonical Pattern
+- permission naming: <module>_<action>
+- actions: view, manage, approve_reject, full_access
+- policy now enforced in assignment flows:
+  - if a permission ending in _approve_reject is assigned,
+  - the matching _full_access permission is automatically assigned too.
+
+Source of Truth
+- backend/app/Support/RbacPermissionCatalog.php
+
+Core Workspace Modules
+
+1) dashboard_reports
+- Permissions:
+  - dashboard_reports_view
+  - dashboard_reports_manage
+  - dashboard_reports_approve_reject
+  - dashboard_reports_full_access
+- Frontend visibility:
+  - DynamicRoleDashboard: Reports tab when permission prefix dashboard_reports_ exists
+- Backend coverage:
+  - announcements write routes also allow dashboard_reports_manage/approve_reject/full_access
+  - dashboard statistics endpoints consumed by role dashboard
+
+2) staff_accounts
+- Permissions:
+  - staff_accounts_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - DynamicRoleDashboard employee-management workspace
+  - Staff Accounts sub-tab
+- Backend coverage:
+  - /users/department-permission-matrix
+  - /staff/create-with-roles
+  - /employee/create-account
+  - /frontdesk/create-account
+  - /finance/create-account
+  - /staff/sync-employees
+
+3) location_management
+- Permissions:
+  - location_management_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - DynamicRoleDashboard Location tab
+- Backend coverage:
+  - /training-center/update-location
+- Behavior note:
+  - update location now accepts manage OR approve_reject OR full_access
+
+Human Resources Modules
+
+4) employees
+- Permissions:
+  - employees_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Employee Management workspace (staff people)
+- Backend coverage:
+  - /hr/employees (list/show/create/update/delete)
+
+5) attendance
+- Permissions:
+  - attendance_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Attendance tab and attendance panels
+- Backend coverage:
+  - /hr/attendance
+  - /attendance/today, /attendance/check-in, /attendance/check-out, /attendance/my-records
+  - absence-explanations routes
+  - payroll attendance summary routes
+- Behavior note:
+  - overtime management now accepts attendance_manage OR attendance_approve_reject OR attendance_full_access
+
+6) leave_management
+- Permissions:
+  - leave_management_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Employee Management -> Leave Requests
+- Backend coverage:
+  - /hr/leave-requests, /hr/leave-balances
+  - leave request review/update routes
+  - absence explanation review routes
+
+7) payroll
+- Permissions:
+  - payroll_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Employee Management -> Payroll
+- Backend coverage:
+  - /hr/payroll, /hr/payroll/compute, /hr/payroll/approve, /hr/payroll/update
+
+8) training_sessions
+- Permissions:
+  - training_sessions_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Employee Management -> Training Sessions
+  - Reports session cards/charts if training_sessions_ is present
+- Backend coverage:
+  - /trainer-sessions/* routes, including requests, create, approve/reject, check-in/out, update details
+
+9) calendar_holidays
+- Permissions:
+  - calendar_holidays_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - calendar data support
+- Backend coverage:
+  - /holidays (index/store/delete)
+
+Finance Modules
+
+10) finance (workspace base)
+- Permissions:
+  - finance_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Enables finance workspace base access checks
+- Backend coverage:
+  - finance payment routes and payroll finance review routes include finance_* checks
+
+11) finance_accounting
+- Permissions:
+  - finance_accounting_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Finance -> Financial Accounting sub-tab
+- Backend coverage:
+  - membership/payment route groups include finance_accounting_* in allowed checks
+
+12) finance_receivables
+- Permissions:
+  - finance_receivables_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Finance -> Receivables Management sub-tab
+- Backend coverage:
+  - finance payments receive/approve/reject route checks include finance_receivables_manage/approve_reject
+
+13) finance_payables
+- Permissions:
+  - finance_payables_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Finance -> Payables and Disbursements sub-tab
+- Backend coverage:
+  - payroll listing uses finance_payables_* in permission checks
+
+14) finance_payroll
+- Permissions:
+  - finance_payroll_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Finance -> Payroll Authorization sub-tab
+- Backend coverage:
+  - /hr/payroll/finance-review, /hr/payroll/release, /hr/payroll/release-all
+
+Frontdesk Modules
+
+15) frontdesk (workspace base)
+- Permissions:
+  - frontdesk_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Enables frontdesk workspace base access checks
+- Backend coverage:
+  - frontdesk route groups and announcements write routes include frontdesk_* checks
+
+16) frontdesk_memberships
+- Permissions:
+  - frontdesk_memberships_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Frontdesk -> Membership Desk sub-tab
+- Backend coverage:
+  - /frontdesk/memberships/{id}/approve
+  - /frontdesk/memberships/{id}/reject
+  - /frontdesk/payments/{id}/receive
+  - /frontdesk/payments/{id}/remit
+
+17) frontdesk_announcements
+- Permissions:
+  - frontdesk_announcements_view/manage/approve_reject/full_access
+- Frontend visibility:
+  - Frontdesk -> Announcements Desk sub-tab
+- Backend coverage:
+  - announcements create/update/delete route checks include frontdesk_announcements_*
+
+Owner vs Dynamic Dashboard Split
+- Owner path:
+  - /training-dashboard (TrainingDashboard.vue)
+- Dynamic staff path:
+  - /role-dashboard (DynamicRoleDashboard.vue)
+- Owner is redirected away from role-dashboard.
+
+Approve/Reject == Full Access Rule (Current Implementation)
+- Implemented centrally by expansion helper:
+  - backend/app/Support/RbacPermissionCatalog.php
+  - expandApproveRejectToFullAccess(...)
+- Applied in assignment flows:
+  - UserManagementController:
+    - createUserWithPermissions
+    - updateUserPermissions
+    - createWithRoles
+    - saveTrainingCenterRoleProfile
+    - createAccountFromSavedRole
+  - RolePermissionController:
+    - syncUserPermissions
+    - grantPermissionToUser
+- Practical result:
+  - assigning employees_approve_reject auto-adds employees_full_access
+  - assigning finance_receivables_approve_reject auto-adds finance_receivables_full_access
+  - same behavior for all modules
+
+Frontend Naming Cleanup Completed
+- In DynamicRoleDashboard.vue:
+  - hasLegacyFinanceAccess -> hasFinanceWorkspaceBaseAccess
+  - hasLegacyFrontdeskAccess -> hasFrontdeskWorkspaceBaseAccess
+- Purpose:
+  - remove ambiguous legacy naming and reflect actual RBAC behavior
+
+Validation Snapshot
+- Seeder now creates canonical permissions under guard: sanctum
+- Standard roles are normalized to guard: sanctum
+- Old flat permission names are removed by seeder cleanup logic
+- DB verification command output confirmed:
+  - legacy_count: 0
+  - canonical permissions present under sanctum
+
+Files Changed in This Cleanup
+- backend/app/Support/RbacPermissionCatalog.php
+- backend/database/seeders/RolesAndPermissionsSeeder.php
+- backend/app/Http/Controllers/API/UserManagementController.php
+- backend/app/Http/Controllers/API/RolePermissionController.php
+- backend/app/Http/Middleware/CheckRole.php
+- backend/app/Http/Controllers/API/EmployeeAttendanceController.php
+- backend/app/Http/Controllers/API/TrainingCenterController.php
+- frontend/src/pages/DynamicRoleDashboard.vue
